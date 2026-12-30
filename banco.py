@@ -1,7 +1,7 @@
 import sqlite3
 import hashlib
 import secrets
-from datetime import datetime
+from datetime import datetime, timedelta
 
 ARQUIVO_DB = "iamax.db"
 
@@ -20,7 +20,8 @@ def iniciar_banco():
             nome TEXT NOT NULL,
             email TEXT UNIQUE NOT NULL,
             senha_hash TEXT NOT NULL,
-            plano_ativo INTEGER DEFAULT 1,
+            plano_ativo INTEGER DEFAULT 0,
+            plano_ate TEXT,
             criado_em TEXT NOT NULL
         )
     """)
@@ -63,11 +64,11 @@ def cadastrar_usuario(nome, email, senha):
     cur = conn.cursor()
     try:
         cur.execute(
-            "INSERT INTO usuarios (nome, email, senha_hash, plano_ativo, criado_em) VALUES (?, ?, ?, 1, ?)",
+            "INSERT INTO usuarios (nome, email, senha_hash, plano_ativo, criado_em) VALUES (?, ?, ?, 0, ?)",
             (nome, email, gerar_hash(senha), datetime.now().strftime("%d/%m/%Y %H:%M:%S"))
         )
         conn.commit()
-        return True, "Conta criada com sucesso! Agora faça login."
+        return True, "Conta criada com sucesso! Faça login para escolher seu plano."
     except sqlite3.IntegrityError:
         return False, "Este e-mail já está cadastrado."
     finally:
@@ -78,7 +79,7 @@ def autenticar_usuario(email, senha):
     conn = conectar()
     cur = conn.cursor()
     cur.execute(
-        "SELECT id, nome, email, plano_ativo FROM usuarios WHERE email = ? AND senha_hash = ?",
+        "SELECT id, nome, email, plano_ativo, plano_ate FROM usuarios WHERE email = ? AND senha_hash = ?",
         (email, gerar_hash(senha))
     )
     usuario = cur.fetchone()
@@ -100,8 +101,32 @@ def autenticar_usuario(email, senha):
         "id": usuario["id"],
         "nome": usuario["nome"],
         "email": usuario["email"],
-        "plano_ativo": bool(usuario["plano_ativo"]),
+        "plano_ativo": verificar_validade_plano(usuario["plano_ativo"], usuario["plano_ate"]),
+        "plano_ate": usuario["plano_ate"],
     }, "Login realizado!"
+
+def verificar_validade_plano(plano_ativo, plano_ate):
+    if not plano_ativo:
+        return False
+    if plano_ate:
+        try:
+            vencimento = datetime.strptime(plano_ate, "%Y-%m-%d %H:%M:%S")
+            if datetime.now() > vencimento:
+                return False
+        except ValueError:
+            pass
+    return True
+
+def ativar_plano_usuario(usuario_id, dias=30):
+    vencimento = (datetime.now() + timedelta(days=dias)).strftime("%Y-%m-%d %H:%M:%S")
+    conn = conectar()
+    cur = conn.cursor()
+    cur.execute(
+        "UPDATE usuarios SET plano_ativo = 1, plano_ate = ? WHERE id = ?",
+        (vencimento, usuario_id)
+    )
+    conn.commit()
+    conn.close()
 
 def obter_usuario_por_token(token):
     if not token:
@@ -109,7 +134,7 @@ def obter_usuario_por_token(token):
     conn = conectar()
     cur = conn.cursor()
     cur.execute("""
-        SELECT u.id, u.nome, u.email, u.plano_ativo
+        SELECT u.id, u.nome, u.email, u.plano_ativo, u.plano_ate
         FROM sessoes s
         JOIN usuarios u ON u.id = s.usuario_id
         WHERE s.token = ?
@@ -118,7 +143,9 @@ def obter_usuario_por_token(token):
     conn.close()
     if not row:
         return None
-    return dict(row)
+    dados = dict(row)
+    dados["plano_ativo"] = verificar_validade_plano(dados["plano_ativo"], dados["plano_ate"])
+    return dados
 
 def encerrar_sessao(token):
     if not token:

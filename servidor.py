@@ -3,6 +3,7 @@ import os
 import sys
 import threading
 import webbrowser
+from urllib.parse import urlparse, parse_qs
 from http.server import HTTPServer, BaseHTTPRequestHandler
 from analisador import analisar_codigo
 from corretor import corrigir_codigo
@@ -17,7 +18,9 @@ from banco import (
     salvar_analise_usuario,
     listar_analises_usuario,
     limpar_analises_usuario,
+    ativar_plano_usuario,
 )
+from pagamentos import criar_link_pagamento, consultar_pagamento
 
 def responder_chat(pergunta):
     texto = pergunta.lower().strip()
@@ -96,7 +99,9 @@ class ServidorIAMax(BaseHTTPRequestHandler):
         return obter_usuario_por_token(token)
 
     def do_GET(self):
-        if self.path in ("/", "/index2.html"):
+        caminho = urlparse(self.path).path
+
+        if caminho in ("/", "/index2.html"):
             base_dir = getattr(sys, "_MEIPASS", os.path.dirname(os.path.abspath(__file__)))
             caminho_html = os.path.join(base_dir, "index2.html")
             if not os.path.exists(caminho_html):
@@ -113,14 +118,14 @@ class ServidorIAMax(BaseHTTPRequestHandler):
             else:
                 self.send_error(404, "Arquivo index2.html nao encontrado.")
 
-        elif self.path == "/perfil":
+        elif caminho == "/perfil":
             usuario = self._usuario_atual()
             if not usuario:
                 self._enviar_json({"erro": "Não autenticado"}, status=401)
                 return
             self._enviar_json({"usuario": usuario})
 
-        elif self.path == "/historico":
+        elif caminho == "/historico":
             usuario = self._usuario_atual()
             if not usuario:
                 self._enviar_json({"erro": "Não autenticado"}, status=401)
@@ -131,11 +136,34 @@ class ServidorIAMax(BaseHTTPRequestHandler):
             self.send_error(404, "Pagina nao encontrada.")
 
     def do_POST(self):
+        url_info = urlparse(self.path)
+        caminho = url_info.path
+        params = parse_qs(url_info.query)
+
         tamanho = int(self.headers.get("Content-Length", 0))
         corpo = self.rfile.read(tamanho).decode("utf-8")
         dados = json.loads(corpo) if corpo else {}
 
-        if self.path == "/cadastro":
+        if caminho == "/webhook-mercadopago":
+            payment_id = None
+            if "data" in dados and isinstance(dados["data"], dict):
+                payment_id = dados["data"].get("id")
+            if not payment_id and "data.id" in params:
+                payment_id = params["data.id"].pop(0)
+            if not payment_id and "id" in params:
+                payment_id = params["id"].pop(0)
+
+            if payment_id:
+                pagamento = consultar_pagamento(payment_id)
+                if pagamento and pagamento.get("status") == "approved":
+                    ref = pagamento.get("external_reference")
+                    if ref and str(ref).isdigit():
+                        ativar_plano_usuario(int(ref), dias=30)
+
+            self._enviar_json({"recebido": True}, status=200)
+            return
+
+        if caminho == "/cadastro":
             ok, msg = cadastrar_usuario(
                 dados.get("nome", ""),
                 dados.get("email", ""),
@@ -144,7 +172,7 @@ class ServidorIAMax(BaseHTTPRequestHandler):
             self._enviar_json({"ok": ok, "mensagem": msg}, status=200 if ok else 400)
             return
 
-        if self.path == "/login":
+        if caminho == "/login":
             usuario, msg = autenticar_usuario(
                 dados.get("email", ""),
                 dados.get("senha", "")
@@ -155,27 +183,39 @@ class ServidorIAMax(BaseHTTPRequestHandler):
             self._enviar_json({"ok": True, "mensagem": msg, "usuario": usuario})
             return
 
-        if self.path == "/logout":
+        if caminho == "/logout":
             token = self.headers.get("Authorization", "").replace("Bearer ", "").strip()
             encerrar_sessao(token)
             self._enviar_json({"ok": True})
             return
 
-        # Rotas protegidas (exigem conta logada e plano ativo)
         usuario = self._usuario_atual()
         if not usuario:
-            self._enviar_json({"erro": "Faça login para usar a IA MAX."}, status=401)
+            self._enviar_json({"erro": "Faça login para continuar."}, status=401)
+            return
+
+        if caminho == "/criar-assinatura":
+            link, msg = criar_link_pagamento(
+                usuario["id"],
+                usuario["email"],
+                valor=29.90,
+                titulo="Assinatura IA MAX - Acesso Completo 30 dias"
+            )
+            if not link:
+                self._enviar_json({"ok": False, "mensagem": msg}, status=400)
+                return
+            self._enviar_json({"ok": True, "link": link})
             return
 
         if not usuario["plano_ativo"]:
-            self._enviar_json({"erro": "Sua assinatura está inativa. Renove seu plano para continuar."}, status=403)
+            self._enviar_json({"erro": "Assinatura inativa. Ative seu plano para usar a IA MAX."}, status=403)
             return
 
-        if self.path == "/chat":
+        if caminho == "/chat":
             pergunta = dados.get("pergunta", "")
             self._enviar_json({"resposta": responder_chat(pergunta)})
 
-        elif self.path == "/analisar":
+        elif caminho == "/analisar":
             codigo = dados.get("codigo", "")
             linguagem = dados.get("linguagem", "python").lower()
 
@@ -198,10 +238,9 @@ class ServidorIAMax(BaseHTTPRequestHandler):
             self._enviar_json({
                 "codigo_corrigido": codigo_corrigido,
                 "explicacao": explicacao,
-                "saida": "Modo nuvem seguro: análise e correção concluídas sem execução remota.",
             })
 
-        elif self.path == "/limpar-historico":
+        elif caminho == "/limpar-historico":
             limpar_analises_usuario(usuario["id"])
             self._enviar_json({"ok": True})
 
