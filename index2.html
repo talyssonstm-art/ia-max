@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IA MAX — Plataforma Online</title>
+
+    <style>
+        * { box-sizing: border-box; }
+        body { margin: 0; font-family: Arial, sans-serif; background: #101827; color: white; }
+        header {
+            background: #17243a; padding: 18px 25px; border-bottom: 2px solid #2563eb;
+            display: flex; justify-content: space-between; align-items: center;
+        }
+        header h1 { color: #38bdf8; margin: 0; font-size: 24px; }
+        header p { color: #94a3b8; margin: 4px 0 0 0; font-size: 13px; }
+        main { padding: 20px; text-align: center; }
+        .card {
+            background: #17243a; padding: 25px; border-radius: 12px;
+            margin: 20px auto; max-width: 860px; border: 1px solid #1e293b;
+        }
+        .login-card { max-width: 420px; text-align: left; }
+        input[type="text"], input[type="email"], input[type="password"], select {
+            width: 100%; padding: 12px; border-radius: 8px; border: 1px solid #334155;
+            background: #0f172a; color: white; font-size: 15px; margin-top: 8px;
+        }
+        .linha-chat { display: flex; gap: 8px; margin-top: 12px; }
+        .linha-chat input { margin-top: 0; }
+        button {
+            background: #2563eb; color: white; border: none; padding: 12px 20px;
+            border-radius: 10px; font-size: 15px; margin-top: 12px; cursor: pointer; font-weight: bold;
+        }
+        button:hover { background: #1d4ed8; }
+        .btn-corrigir { background: #16a34a; }
+        .btn-corrigir:hover { background: #15803d; }
+        .btn-secundario { background: #334155; font-size: 13px; padding: 8px 14px; }
+        .btn-secundario:hover { background: #475569; }
+        .btn-sair { background: #dc2626; margin-top: 0; padding: 8px 14px; font-size: 13px; }
+        .btn-sair:hover { background: #b91c1c; }
+        #mensagens {
+            text-align: left; margin-top: 15px; background: #0f172a; padding: 15px;
+            border-radius: 10px; max-height: 220px; overflow-y: auto;
+        }
+        textarea.editor {
+            width: 100%; min-height: 160px; background: #0b1220; color: #e2e8f0;
+            border: 1px solid #334155; border-radius: 10px; padding: 15px;
+            font-family: Consolas, monospace; font-size: 14px; resize: vertical; margin-top: 8px;
+        }
+        .codigo {
+            background: #0b1220; color: #38bdf8; padding: 15px; border-radius: 10px;
+            text-align: left; overflow-x: auto; white-space: pre-wrap; word-break: break-word;
+            font-family: Consolas, monospace; font-size: 14px; border: 1px solid #1e293b;
+        }
+        .explicacao {
+            background: #0b1220; color: #fbbf24; padding: 15px; border-radius: 10px;
+            text-align: left; white-space: pre-wrap; font-family: Consolas, monospace;
+            font-size: 14px; border: 1px solid #1e293b;
+        }
+        .historico-box {
+            background: #0f172a; border-radius: 10px; padding: 12px; text-align: left;
+            max-height: 220px; overflow-y: auto; margin-top: 12px; border: 1px solid #1e293b;
+        }
+        .item-hist {
+            padding: 8px 10px; border-bottom: 1px solid #1e293b; cursor: pointer;
+            display: flex; justify-content: space-between; align-items: center; font-size: 13px;
+        }
+        .item-hist:hover { background: #1e293b; }
+        .badge { background: #2563eb; padding: 2px 8px; border-radius: 6px; font-size: 11px; margin-right: 8px; }
+        .abas-auth { display: flex; gap: 10px; margin-bottom: 15px; }
+        .abas-auth button { flex: 1; margin-top: 0; }
+        .oculto { display: none; }
+        .aviso { color: #fbbf24; font-size: 14px; margin-top: 10px; }
+        hr { border: 0; border-top: 1px solid #334155; margin: 25px 0; }
+    </style>
+</head>
+
+<body>
+    <header>
+        <div>
+            <h1>IA MAX</h1>
+            <p>Assistente Inteligente de Programação</p>
+        </div>
+        <div id="areaUsuario" class="oculto">
+            <span id="nomeUsuarioTopo" style="margin-right: 12px; color: #38bdf8; font-weight: bold;"></span>
+            <button class="btn-sair" onclick="sair()">Sair</button>
+        </div>
+    </header>
+
+    <main>
+        <!-- TELA DE LOGIN / CADASTRO -->
+        <div id="telaAuth" class="card login-card">
+            <div class="abas-auth">
+                <button id="btnAbaLogin" onclick="mostrarAbaAuth('login')">Entrar</button>
+                <button id="btnAbaCadastro" class="btn-secundario" onclick="mostrarAbaAuth('cadastro')">Criar Conta</button>
+            </div>
+
+            <div id="formLogin">
+                <h3 style="margin-top:0; color:#38bdf8;">Acessar minha conta</h3>
+                <label>E-mail:</label>
+                <input type="email" id="loginEmail" placeholder="seu@email.com">
+                <label>Senha:</label>
+                <input type="password" id="loginSenha" placeholder="Sua senha">
+                <button style="width:100%;" onclick="fazerLogin()">Entrar na IA MAX</button>
+            </div>
+
+            <div id="formCadastro" class="oculto">
+                <h3 style="margin-top:0; color:#38bdf8;">Criar nova conta</h3>
+                <label>Seu nome:</label>
+                <input type="text" id="cadNome" placeholder="Ex: Carlos Silva">
+                <label>E-mail:</label>
+                <input type="email" id="cadEmail" placeholder="seu@email.com">
+                <label>Senha (mínimo 4 dígitos):</label>
+                <input type="password" id="cadSenha" placeholder="Crie uma senha">
+                <button class="btn-corrigir" style="width:100%;" onclick="fazerCadastro()">Cadastrar</button>
+            </div>
+
+            <p id="msgAuth" class="aviso"></p>
+        </div>
+
+        <!-- PAINEL PRINCIPAL DA IA MAX -->
+        <div id="painelPrincipal" class="card oculto">
+            <h3>💬 Conversa com IA MAX</h3>
+
+            <div id="mensagens">
+                <p><strong>IA MAX:</strong> Olá! Como posso ajudar nos seus códigos hoje?</p>
+            </div>
+
+            <div class="linha-chat">
+                <input
+                    type="text"
+                    id="pergunta"
+                    placeholder="Pergunte sobre Python, JS, HTML ou CSS..."
+                    onkeydown="if(event.key === 'Enter') enviarMensagem()"
+                >
+                <button style="margin-top:0;" onclick="enviarMensagem()">Enviar</button>
+            </div>
+
+            <hr>
+
+            <h3>🧠 Analisador e Corretor de Códigos</h3>
+
+            <label><strong>Escolha a linguagem:</strong></label>
+            <select id="linguagem" style="max-width: 260px;">
+                <option value="python">Python (.py)</option>
+                <option value="javascript">JavaScript (.js)</option>
+                <option value="html">HTML (.html)</option>
+                <option value="css">CSS (.css)</option>
+            </select>
+
+            <input type="file" id="arquivo" accept=".py,.html,.css,.js" style="display:block; margin: 12px auto;">
+
+            <h3>Código original:</h3>
+            <textarea id="codigoOriginal" class="editor">idade = "25"
+proxima_idade = idade + 1
+print(proxima_idade)</textarea>
+
+            <div>
+                <button onclick="processarCodigo('analisar')">🔍 Analisar</button>
+                <button class="btn-corrigir" onclick="processarCodigo('corrigir')">🛠️ Corrigir</button>
+            </div>
+
+            <h3>Código corrigido:</h3>
+            <pre id="resultadoCorrigido" class="codigo">Clique em "Corrigir" para gerar o código corrigido.</pre>
+
+            <h3>Explicação da IA MAX:</h3>
+            <pre id="explicacaoIA" class="explicacao">Aguardando análise...</pre>
+
+            <hr>
+
+            <h3>🗂️ Meu Histórico Privado</h3>
+            <button class="btn-secundario" onclick="carregarHistorico()">🔄 Atualizar</button>
+            <button class="btn-secundario" onclick="limparHistorico()">🗑️ Limpar Meu Histórico</button>
+            <div id="listaHistorico" class="historico-box">Carregando histórico...</div>
+        </div>
+    </main>
+
+    <script>
+        function getToken() {
+            return localStorage.getItem("iamax_token") || "";
+        }
+
+        function mostrarAbaAuth(aba) {
+            document.getElementById("msgAuth").textContent = "";
+            if (aba === "login") {
+                document.getElementById("formLogin").classList.remove("oculto");
+                document.getElementById("formCadastro").classList.add("oculto");
+                document.getElementById("btnAbaLogin").className = "";
+                document.getElementById("btnAbaCadastro").className = "btn-secundario";
+            } else {
+                document.getElementById("formLogin").classList.add("oculto");
+                document.getElementById("formCadastro").classList.remove("oculto");
+                document.getElementById("btnAbaLogin").className = "btn-secundario";
+                document.getElementById("btnAbaCadastro").className = "";
+            }
+        }
+
+        function abrirPainel(usuario) {
+            document.getElementById("telaAuth").classList.add("oculto");
+            document.getElementById("painelPrincipal").classList.remove("oculto");
+            document.getElementById("areaUsuario").classList.remove("oculto");
+            document.getElementById("nomeUsuarioTopo").textContent = "Olá, " + usuario.nome;
+            carregarHistorico();
+        }
+
+        function abrirTelaLogin() {
+            localStorage.removeItem("iamax_token");
+            document.getElementById("telaAuth").classList.remove("oculto");
+            document.getElementById("painelPrincipal").classList.add("oculto");
+            document.getElementById("areaUsuario").classList.add("oculto");
+        }
+
+                async function verificarSessao() {
+            let token = getToken();
+            if (!token) {
+                abrirTelaLogin();
+                return;
+            }
+            try {
+                let resp = await fetch("/perfil", {
+                    headers: { "Authorization": "Bearer " + token }
+                });
+                if (!resp.ok) {
+                    abrirTelaLogin();
+                    return;
+                }
+                let dados = await resp.json();
+                abrirPainel(dados.usuario);
+            } catch (e) {
+                abrirTelaLogin();
+            }
+        }
+
+        async function fazerCadastro() {
+            let nome = document.getElementById("cadNome").value;
+            let email = document.getElementById("cadEmail").value;
+            let senha = document.getElementById("cadSenha").value;
+
+            let resp = await fetch("/cadastro", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ nome: nome, email: email, senha: senha })
+            });
+            let dados = await resp.json();
+            document.getElementById("msgAuth").textContent = dados.mensagem;
+            if (dados.ok) {
+                mostrarAbaAuth("login");
+                document.getElementById("loginEmail").value = email;
+                document.getElementById("msgAuth").textContent = dados.mensagem;
+            }
+        }
+
+        async function fazerLogin() {
+            let email = document.getElementById("loginEmail").value;
+            let senha = document.getElementById("loginSenha").value;
+
+            let resp = await fetch("/login", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ email: email, senha: senha })
+            });
+            let dados = await resp.json();
+            if (!dados.ok) {
+                document.getElementById("msgAuth").textContent = dados.mensagem;
+                return;
+            }
+            localStorage.setItem("iamax_token", dados.usuario.token);
+            abrirPainel(dados.usuario);
+        }
+
+        async function sair() {
+            await fetch("/logout", {
+                method: "POST",
+                headers: { "Authorization": "Bearer " + getToken() }
+            });
+            abrirTelaLogin();
+        }
+
+        async function enviarMensagem() {
+            let campo = document.getElementById("pergunta");
+            let pergunta = campo.value;
+            if (pergunta.trim() === "") return;
+
+            let mensagens = document.getElementById("mensagens");
+            let msgUser = document.createElement("p");
+            msgUser.innerHTML = "<strong>Você:</strong> " + pergunta;
+            mensagens.appendChild(msgUser);
+            campo.value = "";
+
+            let resp = await fetch("/chat", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                    "Authorization": "Bearer " + getToken()
+                },
+                body: JSON.stringify({ pergunta: pergunta })
+            });
+            if (resp.status === 401) { abrirTelaLogin(); return; }
+            let dados = await resp.json();
+
+            let msgIA = document.createElement("p");
+            msgIA.innerHTML = "<strong>IA MAX:</strong> " + dados.resposta.replace(/\n/g, "<br>");
+            mensagens.appendChild(msgIA);
+            mensagens.scrollTop = mensagens.scrollHeight;
+        }
+
+        document.getElementById("arquivo").addEventListener("change", function () {
+            let arquivo = this.files.item(0);
+            if (!arquivo) return;
+            let ext = arquivo.name.split(".").pop().toLowerCase();
+            let mapaExt = { py: "python", js: "javascript", html: "html", css: "css" };
+            if (mapaExt[ext]) {
+                document.getElementById("linguagem").value = mapaExt[ext];
+            }
+            let leitor = new FileReader();
+            leitor.onload = function (evento) {
+                document.getElementById("codigoOriginal").value = evento.target.result;
+            };
+            leitor.readAsText(arquivo);
+        });
+
+        async function processarCodigo(acao) {
+            let codigo = document.getElementById("codigoOriginal").value;
+            let linguagem = document.getElementById("linguagem").value;
+            if (codigo.trim() === "") return;
+
+            let resp = await fetch("/analisar", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                    "Authorization": "Bearer " + getToken()
+                },
+                body: JSON.stringify({ codigo: codigo, acao: acao, linguagem: linguagem })
+            });
+            if (resp.status === 401) { abrirTelaLogin(); return; }
+            let dados = await resp.json();
+
+            if (dados.erro) {
+                alert(dados.erro);
+                return;
+            }
+
+            document.getElementById("resultadoCorrigido").textContent = dados.codigo_corrigido;
+            document.getElementById("explicacaoIA").textContent = dados.explicacao;
+            carregarHistorico();
+        }
+
+        async function carregarHistorico() {
+            let resp = await fetch("/historico", {
+                headers: { "Authorization": "Bearer " + getToken() }
+            });
+            if (!resp.ok) return;
+            let dados = await resp.json();
+            let box = document.getElementById("listaHistorico");
+
+            if (!dados.analises || dados.analises.length === 0) {
+                box.textContent = "Nenhuma análise salva na sua conta ainda.";
+                return;
+            }
+
+            box.textContent = "";
+            dados.analises.forEach(function (item) {
+                let div = document.createElement("div");
+                div.className = "item-hist";
+
+                let esq = document.createElement("span");
+                let badge = document.createElement("span");
+                badge.className = "badge";
+                badge.textContent = item.linguagem;
+                esq.appendChild(badge);
+                esq.appendChild(document.createTextNode(" " + item.trecho));
+
+                let dir = document.createElement("span");
+                dir.style.color = "#94a3b8";
+                dir.textContent = item.data;
+
+                div.appendChild(esq);
+                div.appendChild(dir);
+
+                div.onclick = function () {
+                    document.getElementById("linguagem").value = item.linguagem.toLowerCase();
+                    document.getElementById("codigoOriginal").value = item.codigo;
+                    document.getElementById("explicacaoIA").textContent = item.explicacao;
+                };
+                box.appendChild(div);
+            });
+        }
+
+        async function limparHistorico() {
+            await fetch("/limpar-historico", {
+                method: "POST",
+                headers: { "Authorization": "Bearer " + getToken() }
+            });
+            carregarHistorico();
+        }
+
+        verificarSessao();
+    </script>
+</body>
+
+</html>
