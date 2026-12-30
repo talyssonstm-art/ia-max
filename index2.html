@@ -140,6 +140,182 @@ print(proxima_idade)</textarea>
             document.getElementById("painelPrincipal").classList.toggle("oculto", !usuario.plano_ativo);
             if (usuario.plano_ativo) carregarHistorico();
         }
-        function abrirTelaLogin() {
+                function abrirTelaLogin() {
             localStorage.removeItem("iamax_token");
             document.getElementById("telaAuth").classList.remove("oculto");
+            document.getElementById("telaAssinatura").classList.add("oculto");
+            document.getElementById("painelPrincipal").classList.add("oculto");
+            document.getElementById("areaUsuario").classList.add("oculto");
+        }
+
+        async function verificarSessao() {
+            let token = getToken();
+            if (!token) return abrirTelaLogin();
+            try {
+                let resp = await fetch("/perfil", { headers: { "Authorization": "Bearer " + token } });
+                if (!resp.ok) return abrirTelaLogin();
+                let dados = await resp.json();
+                atualizarTelas(dados.usuario);
+            } catch (e) { abrirTelaLogin(); }
+        }
+
+        async function fazerCadastro() {
+            let nome = document.getElementById("cadNome").value;
+            let email = document.getElementById("cadEmail").value;
+            let senha = document.getElementById("cadSenha").value;
+            let resp = await fetch("/cadastro", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ nome: nome, email: email, senha: senha })
+            });
+            let dados = await resp.json();
+            if (dados.ok) {
+                mostrarAbaAuth("login");
+                document.getElementById("loginEmail").value = email;
+            }
+            document.getElementById("msgAuth").textContent = dados.mensagem;
+        }
+
+        async function fazerLogin() {
+            let email = document.getElementById("loginEmail").value;
+            let senha = document.getElementById("loginSenha").value;
+            let resp = await fetch("/login", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ email: email, senha: senha })
+            });
+            let dados = await resp.json();
+            if (!dados.ok) {
+                document.getElementById("msgAuth").textContent = dados.mensagem;
+                return;
+            }
+            localStorage.setItem("iamax_token", dados.usuario.token);
+            atualizarTelas(dados.usuario);
+        }
+
+        async function assinarAgora() {
+            let aviso = document.getElementById("msgPagamento");
+            aviso.textContent = "Gerando link seguro no Mercado Pago...";
+            let resp = await fetch("/criar-assinatura", {
+                method: "POST",
+                headers: { "Authorization": "Bearer " + getToken() }
+            });
+            let dados = await resp.json();
+            if (!dados.ok) {
+                aviso.textContent = dados.mensagem;
+                return;
+            }
+            window.location.href = dados.link;
+        }
+
+        async function sair() {
+            await fetch("/logout", {
+                method: "POST",
+                headers: { "Authorization": "Bearer " + getToken() }
+            });
+            abrirTelaLogin();
+        }
+
+        async function enviarMensagem() {
+            let campo = document.getElementById("pergunta");
+            let pergunta = campo.value;
+            if (!pergunta.trim()) return;
+            let mensagens = document.getElementById("mensagens");
+            let msgUser = document.createElement("p");
+            msgUser.innerHTML = "<strong>Você:</strong> " + pergunta;
+            mensagens.appendChild(msgUser);
+            campo.value = "";
+            let resp = await fetch("/chat", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                    "Authorization": "Bearer " + getToken()
+                },
+                body: JSON.stringify({ pergunta: pergunta })
+            });
+            if (resp.status === 401) return abrirTelaLogin();
+            let dados = await resp.json();
+            let msgIA = document.createElement("p");
+            msgIA.innerHTML = "<strong>IA MAX:</strong> " + dados.resposta.replace(/\n/g, "<br>");
+            mensagens.appendChild(msgIA);
+            mensagens.scrollTop = mensagens.scrollHeight;
+        }
+
+        document.getElementById("arquivo").addEventListener("change", function () {
+            let arquivo = this.files.item(0);
+            if (!arquivo) return;
+            let mapaExt = { py: "python", js: "javascript", html: "html", css: "css" };
+            let ext = arquivo.name.split(".").pop().toLowerCase();
+            if (mapaExt[ext]) document.getElementById("linguagem").value = mapaExt[ext];
+            let leitor = new FileReader();
+            leitor.onload = function (e) { document.getElementById("codigoOriginal").value = e.target.result; };
+            leitor.readAsText(arquivo);
+        });
+
+        async function processarCodigo(acao) {
+            let codigo = document.getElementById("codigoOriginal").value;
+            let linguagem = document.getElementById("linguagem").value;
+            if (!codigo.trim()) return;
+            let resp = await fetch("/analisar", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                    "Authorization": "Bearer " + getToken()
+                },
+                body: JSON.stringify({ codigo: codigo, acao: acao, linguagem: linguagem })
+            });
+            if (resp.status === 401) return abrirTelaLogin();
+            let dados = await resp.json();
+            if (dados.erro) return alert(dados.erro);
+            document.getElementById("resultadoCorrigido").textContent = dados.codigo_corrigido;
+            document.getElementById("explicacaoIA").textContent = dados.explicacao;
+            carregarHistorico();
+        }
+
+        async function carregarHistorico() {
+            let resp = await fetch("/historico", {
+                headers: { "Authorization": "Bearer " + getToken() }
+            });
+            if (!resp.ok) return;
+            let dados = await resp.json();
+            let box = document.getElementById("listaHistorico");
+            if (!dados.analises || !dados.analises.length) {
+                box.textContent = "Nenhuma análise salva na sua conta ainda.";
+                return;
+            }
+            box.textContent = "";
+            dados.analises.forEach(function (item) {
+                let div = document.createElement("div");
+                div.className = "item-hist";
+                let esq = document.createElement("span");
+                let badge = document.createElement("span");
+                badge.className = "badge";
+                badge.textContent = item.linguagem;
+                esq.appendChild(badge);
+                esq.appendChild(document.createTextNode(" " + item.trecho));
+                let dir = document.createElement("span");
+                dir.style.color = "#94a3b8";
+                dir.textContent = item.data;
+                div.appendChild(esq);
+                div.appendChild(dir);
+                div.onclick = function () {
+                    document.getElementById("linguagem").value = item.linguagem.toLowerCase();
+                    document.getElementById("codigoOriginal").value = item.codigo;
+                    document.getElementById("explicacaoIA").textContent = item.explicacao;
+                };
+                box.appendChild(div);
+            });
+        }
+
+        async function limparHistorico() {
+            await fetch("/limpar-historico", {
+                method: "POST",
+                headers: { "Authorization": "Bearer " + getToken() }
+            });
+            carregarHistorico();
+        }
+
+        verificarSessao();
+    </script>
+</body>
+</html>
