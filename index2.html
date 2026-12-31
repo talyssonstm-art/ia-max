@@ -3,34 +3,49 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>IA MAX — Plataforma Online</title>
+    <title>IA MAX — Assistente Inteligente de Programação</title>
     <style>
         * { box-sizing: border-box; }
-        body { margin: 0; font-family: Arial, sans-serif; background: #101827; color: white; }
-        header { background: #17243a; padding: 18px 25px; border-bottom: 2px solid #2563eb; display: flex; justify-content: space-between; align-items: center; }
+        body { margin: 0; font-family: Arial, sans-serif; background: radial-gradient(circle at top, #172554 0%, #090d16 55%); color: white; min-height: 100vh; }
+        header { background: rgba(15, 23, 42, 0.88); backdrop-filter: blur(10px); padding: 16px 28px; border-bottom: 1px solid #1e293b; display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 10; }
         header h1 { color: #38bdf8; margin: 0; font-size: 24px; }
-        header p { color: #94a3b8; margin: 4px 0 0 0; font-size: 13px; }
+        header p { color: #94a3b8; margin: 2px 0 0 0; font-size: 12px; }
         main { padding: 20px; text-align: center; }
-        .card { background: #17243a; padding: 25px; border-radius: 12px; margin: 20px auto; max-width: 860px; border: 1px solid #1e293b; }
+        .container { max-width: 1040px; margin: 0 auto; }
+        .hero { padding: 50px 16px 32px 16px; }
+        .selo { display: inline-block; background: rgba(56, 189, 248, 0.12); color: #38bdf8; padding: 6px 16px; border-radius: 20px; font-size: 13px; font-weight: bold; border: 1px solid rgba(56, 189, 248, 0.35); margin-bottom: 16px; }
+        .hero h2 { font-size: 38px; line-height: 1.2; margin: 0 auto 16px auto; max-width: 780px; color: #f8fafc; }
+        .hero h2 span { color: #38bdf8; text-shadow: 0 0 24px rgba(56, 189, 248, 0.45); }
+        .hero p { color: #94a3b8; font-size: 17px; max-width: 650px; margin: 0 auto 26px auto; line-height: 1.6; }
+        .grid-demo { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px; margin: 30px auto; text-align: left; }
+        .demo-box { background: #0f172a; border: 1px solid #1e293b; border-radius: 14px; padding: 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.4); }
+        .demo-box h4 { margin: 0 0 12px 0; font-size: 14px; }
+        .demo-code { background: #060a12; padding: 14px; border-radius: 10px; font-family: Consolas, monospace; font-size: 13px; line-height: 1.6; white-space: pre-wrap; margin: 0; border: 1px solid #1e293b; }
+        .grid-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 18px; margin: 38px auto; text-align: left; }
+        .beneficio-card { background: rgba(15, 23, 42, 0.9); border: 1px solid #1e293b; border-radius: 14px; padding: 22px; }
+        .beneficio-card h3 { color: #38bdf8; margin: 0 0 8px 0; font-size: 17px; }
+        .beneficio-card p { color: #94a3b8; margin: 0; font-size: 14px; line-height: 1.5; }
+        .card { background: #0f172a; padding: 26px; border-radius: 14px; margin: 20px auto; max-width: 860px; border: 1px solid #1e293b; box-shadow: 0 12px 32px rgba(0,0,0,0.45); }
         .login-card { max-width: 440px; text-align: left; }
-        .plano-card { max-width: 500px; text-align: center; border: 2px solid #2563eb; }
-        .preco { font-size: 36px; font-weight: bold; color: #4ade80; margin: 12px 0; }
-        .lista-beneficios { text-align: left; background: #0f172a; padding: 16px 22px; border-radius: 10px; line-height: 1.8; }
-        input[type="text"], input[type="email"], input[type="password"], select { width: 100%; padding: 12px; border-radius: 8px; border: 1px solid #334155; background: #0f172a; color: white; font-size: 15px; margin-top: 8px; }
+        .plano-card { max-width: 480px; text-align: center; border: 2px solid #2563eb; box-shadow: 0 0 35px rgba(37, 99, 235, 0.25); }
+        .preco { font-size: 40px; font-weight: bold; color: #4ade80; margin: 12px 0; }
+        .lista-beneficios { text-align: left; background: #060a12; padding: 16px 20px; border-radius: 10px; line-height: 1.9; font-size: 14px; border: 1px solid #1e293b; }
+        input[type="text"], input[type="email"], input[type="password"], select { width: 100%; padding: 12px; border-radius: 8px; border: 1px solid #334155; background: #060a12; color: white; font-size: 15px; margin-top: 8px; }
         .linha-chat { display: flex; gap: 8px; margin-top: 12px; }
         .linha-chat input { margin-top: 0; }
         button { background: #2563eb; color: white; border: none; padding: 12px 20px; border-radius: 10px; font-size: 15px; margin-top: 12px; cursor: pointer; font-weight: bold; }
         button:hover { background: #1d4ed8; }
-        .btn-corrigir { background: #16a34a; }
+        .btn-topo { margin-top: 0; padding: 9px 16px; font-size: 14px; }
+        .btn-corrigir { background: #16a34a; box-shadow: 0 4px 16px rgba(22, 163, 74, 0.35); }
         .btn-corrigir:hover { background: #15803d; }
-        .btn-secundario { background: #334155; font-size: 13px; padding: 8px 14px; }
+        .btn-secundario { background: #1e293b; font-size: 13px; padding: 8px 14px; border: 1px solid #334155; }
         .btn-sair { background: #dc2626; margin-top: 0; padding: 8px 14px; font-size: 13px; }
-        #mensagens { text-align: left; margin-top: 15px; background: #0f172a; padding: 15px; border-radius: 10px; max-height: 220px; overflow-y: auto; }
-        textarea.editor { width: 100%; min-height: 160px; background: #0b1220; color: #e2e8f0; border: 1px solid #334155; border-radius: 10px; padding: 15px; font-family: Consolas, monospace; font-size: 14px; resize: vertical; margin-top: 8px; }
-        .codigo, .explicacao { background: #0b1220; padding: 15px; border-radius: 10px; text-align: left; white-space: pre-wrap; font-family: Consolas, monospace; font-size: 14px; border: 1px solid #1e293b; }
+        #mensagens { text-align: left; margin-top: 15px; background: #060a12; padding: 15px; border-radius: 10px; max-height: 220px; overflow-y: auto; border: 1px solid #1e293b; }
+        textarea.editor { width: 100%; min-height: 160px; background: #060a12; color: #e2e8f0; border: 1px solid #334155; border-radius: 10px; padding: 15px; font-family: Consolas, monospace; font-size: 14px; resize: vertical; margin-top: 8px; }
+        .codigo, .explicacao { background: #060a12; padding: 15px; border-radius: 10px; text-align: left; white-space: pre-wrap; font-family: Consolas, monospace; font-size: 14px; border: 1px solid #1e293b; }
         .codigo { color: #38bdf8; }
         .explicacao { color: #fbbf24; }
-        .historico-box { background: #0f172a; border-radius: 10px; padding: 12px; text-align: left; max-height: 220px; overflow-y: auto; margin-top: 12px; border: 1px solid #1e293b; }
+        .historico-box { background: #060a12; border-radius: 10px; padding: 12px; text-align: left; max-height: 220px; overflow-y: auto; margin-top: 12px; border: 1px solid #1e293b; }
         .item-hist { padding: 8px 10px; border-bottom: 1px solid #1e293b; cursor: pointer; display: flex; justify-content: space-between; align-items: center; font-size: 13px; }
         .item-hist:hover { background: #1e293b; }
         .badge { background: #2563eb; padding: 2px 8px; border-radius: 6px; font-size: 11px; margin-right: 8px; }
@@ -38,284 +53,67 @@
         .abas-auth button { flex: 1; margin-top: 0; }
         .oculto { display: none; }
         .aviso { color: #fbbf24; font-size: 14px; margin-top: 10px; }
-        hr { border: 0; border-top: 1px solid #334155; margin: 25px 0; }
+        footer { color: #64748b; font-size: 13px; padding: 30px 15px; border-top: 1px solid #1e293b; margin-top: 48px; }
+        hr { border: 0; border-top: 1px solid #1e293b; margin: 25px 0; }
     </style>
 </head>
 <body>
     <header>
-        <div><h1>IA MAX</h1><p>Assistente Inteligente de Programação</p></div>
+        <div style="cursor:pointer;" onclick="voltarLanding()"><h1>IA MAX</h1><p>Assistente Inteligente de Programação</p></div>
+        <div id="botoesVisitante">
+            <button class="btn-secundario btn-topo" style="margin-right:8px;" onclick="abrirAuth('login')">Entrar</button>
+            <button class="btn-corrigir btn-topo" onclick="abrirAuth('cadastro')">Criar Conta</button>
+        </div>
         <div id="areaUsuario" class="oculto">
             <span id="nomeUsuarioTopo" style="margin-right: 12px; color: #38bdf8; font-weight: bold;"></span>
             <button class="btn-sair" onclick="sair()">Sair</button>
         </div>
     </header>
     <main>
-        <div id="telaAuth" class="card login-card">
-            <div class="abas-auth">
-                <button id="btnAbaLogin" onclick="mostrarAbaAuth('login')">Entrar</button>
-                <button id="btnAbaCadastro" class="btn-secundario" onclick="mostrarAbaAuth('cadastro')">Criar Conta</button>
-            </div>
-            <div id="formLogin">
-                <h3 style="margin-top:0; color:#38bdf8;">Acessar minha conta</h3>
-                <label>E-mail:</label><input type="email" id="loginEmail" placeholder="seu@email.com">
-                <label>Senha:</label><input type="password" id="loginSenha" placeholder="Sua senha">
-                <button style="width:100%;" onclick="fazerLogin()">Entrar na IA MAX</button>
-            </div>
-            <div id="formCadastro" class="oculto">
-                <h3 style="margin-top:0; color:#38bdf8;">Criar nova conta</h3>
-                <label>Seu nome:</label><input type="text" id="cadNome" placeholder="Ex: Carlos Silva">
-                <label>E-mail:</label><input type="email" id="cadEmail" placeholder="seu@email.com">
-                <label>Senha (mínimo 4 dígitos):</label><input type="password" id="cadSenha" placeholder="Crie uma senha">
-                <button class="btn-corrigir" style="width:100%;" onclick="fazerCadastro()">Cadastrar</button>
-            </div>
-            <p id="msgAuth" class="aviso"></p>
-        </div>
-
-        <div id="telaAssinatura" class="card plano-card oculto">
-            <h2 style="color:#38bdf8; margin-top:0;">🚀 Ative sua Assinatura IA MAX</h2>
-            <p style="color:#cbd5e1;">Libere acesso completo por 30 dias no computador e no celular:</p>
-            <div class="preco">R$ 29,90 <span style="font-size:15px; color:#94a3b8;">/ mês</span></div>
-            <div class="lista-beneficios">
-                <div>✅ Análise e correção automática em Python, JS, HTML e CSS</div>
-                <div>✅ Explicações didáticas detalhadas de cada erro</div>
-                <div>✅ Chat assistente de programação 24h</div>
-                <div>✅ Histórico privado salvo na sua conta</div>
-            </div>
-            <button class="btn-corrigir" style="width:100%; font-size:16px;" onclick="assinarAgora()">💳 Assinar com Pix ou Cartão (Mercado Pago)</button>
-            <button class="btn-secundario" style="width:100%;" onclick="verificarSessao()">🔄 Já paguei! Verificar liberação agora</button>
-            <p id="msgPagamento" class="aviso"></p>
-        </div>
-
-        <div id="painelPrincipal" class="card oculto">
-            <h3>💬 Conversa com IA MAX</h3>
-            <div id="mensagens"><p><strong>IA MAX:</strong> Olá! Como posso ajudar nos seus códigos hoje?</p></div>
-            <div class="linha-chat">
-                <input type="text" id="pergunta" placeholder="Pergunte sobre Python, JS, HTML ou CSS..." onkeydown="if(event.key === 'Enter') enviarMensagem()">
-                <button style="margin-top:0;" onclick="enviarMensagem()">Enviar</button>
-            </div>
-            <hr>
-            <h3>🧠 Analisador e Corretor de Códigos</h3>
-            <label><strong>Escolha a linguagem:</strong></label>
-            <select id="linguagem" style="max-width: 260px;">
-                <option value="python">Python (.py)</option>
-                <option value="javascript">JavaScript (.js)</option>
-                <option value="html">HTML (.html)</option>
-                <option value="css">CSS (.css)</option>
-            </select>
-            <input type="file" id="arquivo" accept=".py,.html,.css,.js" style="display:block; margin: 12px auto;">
-            <h3>Código original:</h3>
-            <textarea id="codigoOriginal" class="editor">idade = "25"
+        <div id="telaLanding" class="container">
+            <section class="hero">
+                <div class="selo">⚡ Python • JavaScript • HTML • CSS</div>
+                <h2>Corrija e entenda seus códigos em segundos com a <span>IA MAX</span></h2>
+                <p>Cole seu código com erro, receba a correção pronta na hora e aprenda exatamente o que estava errado com explicações claras e diretas.</p>
+                <button class="btn-corrigir" style="font-size:17px; padding:14px 28px;" onclick="abrirAuth('cadastro')">🚀 Começar Agora</button>
+                <button class="btn-secundario" style="font-size:15px; padding:14px 22px; margin-left:8px;" onclick="abrirAuth('login')">Já tenho conta</button>
+            </section>
+            <section class="grid-demo">
+                <div class="demo-box">
+                    <h4 style="color:#f87171;">❌ Código com erro (Python)</h4>
+                    <pre class="demo-code" style="color:#fca5a5;">idade = "25"
 proxima_idade = idade + 1
-print(proxima_idade)</textarea>
-            <div>
-                <button onclick="processarCodigo('analisar')">🔍 Analisar</button>
-                <button class="btn-corrigir" onclick="processarCodigo('corrigir')">🛠️ Corrigir</button>
-            </div>
-            <h3>Código corrigido:</h3>
-            <pre id="resultadoCorrigido" class="codigo">Clique em "Corrigir" para gerar o código corrigido.</pre>
-            <h3>Explicação da IA MAX:</h3>
-            <pre id="explicacaoIA" class="explicacao">Aguardando análise...</pre>
-            <hr>
-            <h3>🗂️ Meu Histórico Privado</h3>
-            <button class="btn-secundario" onclick="carregarHistorico()">🔄 Atualizar</button>
-            <button class="btn-secundario" onclick="limparHistorico()">🗑️ Limpar Meu Histórico</button>
-            <div id="listaHistorico" class="historico-box">Carregando histórico...</div>
+print(proxima_idade)</pre>
+                </div>
+                <div class="demo-box">
+                    <h4 style="color:#4ade80;">✅ Corrigido pela IA MAX + Explicação</h4>
+                    <pre class="demo-code" style="color:#86efac;">idade = int("25")
+proxima_idade = idade + 1
+print(proxima_idade)
+# Erro corrigido: conversão de texto (str) para número inteiro (int).</pre>
+                </div>
+            </section>
+            <section class="grid-cards">
+                <div class="beneficio-card"><h3>🔍 Diagnóstico Rápido</h3><p>Detecta falhas de sintaxe, indentação, tipos incompatíveis e tags mal fechadas em segundos.</p></div>
+                <div class="beneficio-card"><h3>🛠️ Correção Automática</h3><p>Gera o código corrigido pronto para copiar e usar no seu projeto sem perder tempo.</p></div>
+                <div class="beneficio-card"><h3>💬 Chat Assistente 24h</h3><p>Tire dúvidas sobre laços, funções, listas, dicionários, HTML, CSS e JavaScript a qualquer hora.</p></div>
+                <div class="beneficio-card"><h3>☁️ Histórico na Nuvem</h3><p>Acesse sua conta do computador ou celular com todas as suas análises salvas com segurança.</p></div>
+            </section>
+            <section class="card plano-card" style="margin-top:36px;">
+                <div class="selo" style="margin-bottom:8px;">PLANO COMPLETO</div>
+                <h3 style="margin:0; font-size:22px;">Acesso Ilimitado à IA MAX</h3>
+                <div class="preco">R$ 29,90 <span style="font-size:15px; color:#94a3b8;">/ mês</span></div>
+                <div class="lista-beneficios">
+                    <div>✅ Analisador e Corretor em 4 linguagens</div>
+                    <div>✅ Explicações passo a passo de cada erro</div>
+                    <div>✅ Chat assistente de programação ilimitado</div>
+                    <div>✅ Liberação imediata via Pix ou Cartão</div>
+                </div>
+                <button class="btn-corrigir" style="width:100%; font-size:16px;" onclick="abrirAuth('cadastro')">Criar Conta e Assinar Agora</button>
+            </section>
+            <footer>IA MAX — Plataforma Inteligente de Programação • Todos os direitos reservados</footer>
         </div>
-    </main>
-    <script>
-        function getToken() { return localStorage.getItem("iamax_token") || ""; }
-        function mostrarAbaAuth(aba) {
-            document.getElementById("msgAuth").textContent = "";
-            let login = aba === "login";
-            document.getElementById("formLogin").classList.toggle("oculto", !login);
-            document.getElementById("formCadastro").classList.toggle("oculto", login);
-            document.getElementById("btnAbaLogin").className = login ? "" : "btn-secundario";
-            document.getElementById("btnAbaCadastro").className = login ? "btn-secundario" : "";
-        }
-        function atualizarTelas(usuario) {
-            document.getElementById("telaAuth").classList.add("oculto");
-            document.getElementById("areaUsuario").classList.remove("oculto");
-            document.getElementById("nomeUsuarioTopo").textContent = "Olá, " + usuario.nome;
-            document.getElementById("telaAssinatura").classList.toggle("oculto", Boolean(usuario.plano_ativo));
-            document.getElementById("painelPrincipal").classList.toggle("oculto", !usuario.plano_ativo);
-            if (usuario.plano_ativo) carregarHistorico();
-        }
-                function abrirTelaLogin() {
-            localStorage.removeItem("iamax_token");
-            document.getElementById("telaAuth").classList.remove("oculto");
-            document.getElementById("telaAssinatura").classList.add("oculto");
-            document.getElementById("painelPrincipal").classList.add("oculto");
-            document.getElementById("areaUsuario").classList.add("oculto");
-        }
 
-        async function verificarSessao() {
-            let token = getToken();
-            if (!token) return abrirTelaLogin();
-            try {
-                let resp = await fetch("/perfil", { headers: { "Authorization": "Bearer " + token } });
-                if (!resp.ok) return abrirTelaLogin();
-                let dados = await resp.json();
-                atualizarTelas(dados.usuario);
-            } catch (e) { abrirTelaLogin(); }
-        }
-
-        async function fazerCadastro() {
-            let nome = document.getElementById("cadNome").value;
-            let email = document.getElementById("cadEmail").value;
-            let senha = document.getElementById("cadSenha").value;
-            let resp = await fetch("/cadastro", {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ nome: nome, email: email, senha: senha })
-            });
-            let dados = await resp.json();
-            if (dados.ok) {
-                mostrarAbaAuth("login");
-                document.getElementById("loginEmail").value = email;
-            }
-            document.getElementById("msgAuth").textContent = dados.mensagem;
-        }
-
-        async function fazerLogin() {
-            let email = document.getElementById("loginEmail").value;
-            let senha = document.getElementById("loginSenha").value;
-            let resp = await fetch("/login", {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ email: email, senha: senha })
-            });
-            let dados = await resp.json();
-            if (!dados.ok) {
-                document.getElementById("msgAuth").textContent = dados.mensagem;
-                return;
-            }
-            localStorage.setItem("iamax_token", dados.usuario.token);
-            atualizarTelas(dados.usuario);
-        }
-
-        async function assinarAgora() {
-            let aviso = document.getElementById("msgPagamento");
-            aviso.textContent = "Gerando link seguro no Mercado Pago...";
-            let resp = await fetch("/criar-assinatura", {
-                method: "POST",
-                headers: { "Authorization": "Bearer " + getToken() }
-            });
-            let dados = await resp.json();
-            if (!dados.ok) {
-                aviso.textContent = dados.mensagem;
-                return;
-            }
-            window.location.href = dados.link;
-        }
-
-        async function sair() {
-            await fetch("/logout", {
-                method: "POST",
-                headers: { "Authorization": "Bearer " + getToken() }
-            });
-            abrirTelaLogin();
-        }
-
-        async function enviarMensagem() {
-            let campo = document.getElementById("pergunta");
-            let pergunta = campo.value;
-            if (!pergunta.trim()) return;
-            let mensagens = document.getElementById("mensagens");
-            let msgUser = document.createElement("p");
-            msgUser.innerHTML = "<strong>Você:</strong> " + pergunta;
-            mensagens.appendChild(msgUser);
-            campo.value = "";
-            let resp = await fetch("/chat", {
-                method: "POST",
-                headers: {
-                    "Content-Type": "application/json",
-                    "Authorization": "Bearer " + getToken()
-                },
-                body: JSON.stringify({ pergunta: pergunta })
-            });
-            if (resp.status === 401) return abrirTelaLogin();
-            let dados = await resp.json();
-            let msgIA = document.createElement("p");
-            msgIA.innerHTML = "<strong>IA MAX:</strong> " + dados.resposta.replace(/\n/g, "<br>");
-            mensagens.appendChild(msgIA);
-            mensagens.scrollTop = mensagens.scrollHeight;
-        }
-
-        document.getElementById("arquivo").addEventListener("change", function () {
-            let arquivo = this.files.item(0);
-            if (!arquivo) return;
-            let mapaExt = { py: "python", js: "javascript", html: "html", css: "css" };
-            let ext = arquivo.name.split(".").pop().toLowerCase();
-            if (mapaExt[ext]) document.getElementById("linguagem").value = mapaExt[ext];
-            let leitor = new FileReader();
-            leitor.onload = function (e) { document.getElementById("codigoOriginal").value = e.target.result; };
-            leitor.readAsText(arquivo);
-        });
-
-        async function processarCodigo(acao) {
-            let codigo = document.getElementById("codigoOriginal").value;
-            let linguagem = document.getElementById("linguagem").value;
-            if (!codigo.trim()) return;
-            let resp = await fetch("/analisar", {
-                method: "POST",
-                headers: {
-                    "Content-Type": "application/json",
-                    "Authorization": "Bearer " + getToken()
-                },
-                body: JSON.stringify({ codigo: codigo, acao: acao, linguagem: linguagem })
-            });
-            if (resp.status === 401) return abrirTelaLogin();
-            let dados = await resp.json();
-            if (dados.erro) return alert(dados.erro);
-            document.getElementById("resultadoCorrigido").textContent = dados.codigo_corrigido;
-            document.getElementById("explicacaoIA").textContent = dados.explicacao;
-            carregarHistorico();
-        }
-
-        async function carregarHistorico() {
-            let resp = await fetch("/historico", {
-                headers: { "Authorization": "Bearer " + getToken() }
-            });
-            if (!resp.ok) return;
-            let dados = await resp.json();
-            let box = document.getElementById("listaHistorico");
-            if (!dados.analises || !dados.analises.length) {
-                box.textContent = "Nenhuma análise salva na sua conta ainda.";
-                return;
-            }
-            box.textContent = "";
-            dados.analises.forEach(function (item) {
-                let div = document.createElement("div");
-                div.className = "item-hist";
-                let esq = document.createElement("span");
-                let badge = document.createElement("span");
-                badge.className = "badge";
-                badge.textContent = item.linguagem;
-                esq.appendChild(badge);
-                esq.appendChild(document.createTextNode(" " + item.trecho));
-                let dir = document.createElement("span");
-                dir.style.color = "#94a3b8";
-                dir.textContent = item.data;
-                div.appendChild(esq);
-                div.appendChild(dir);
-                div.onclick = function () {
-                    document.getElementById("linguagem").value = item.linguagem.toLowerCase();
-                    document.getElementById("codigoOriginal").value = item.codigo;
-                    document.getElementById("explicacaoIA").textContent = item.explicacao;
-                };
-                box.appendChild(div);
-            });
-        }
-
-        async function limparHistorico() {
-            await fetch("/limpar-historico", {
-                method: "POST",
-                headers: { "Authorization": "Bearer " + getToken() }
-            });
-            carregarHistorico();
-        }
-
-        verificarSessao();
-    </script>
-</body>
-</html>
+        <div id="telaAuth" class="card login-card oculto">
+            <button class="btn-secundario" style="margin-top:0; margin-bottom:14px;" onclick="voltarLanding()">← Voltar para a apresentação</button>
+            <div class="abas-auth">
