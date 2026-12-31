@@ -117,3 +117,230 @@ print(proxima_idade)
         <div id="telaAuth" class="card login-card oculto">
             <button class="btn-secundario" style="margin-top:0; margin-bottom:14px;" onclick="voltarLanding()">← Voltar para a apresentação</button>
             <div class="abas-auth">
+                                <button id="btnAbaLogin" onclick="mostrarAbaAuth('login')">Entrar</button>
+                <button id="btnAbaCadastro" class="btn-secundario" onclick="mostrarAbaAuth('cadastro')">Criar Conta</button>
+            </div>
+            <div id="formLogin">
+                <h3 style="margin-top:0; color:#38bdf8;">Acessar minha conta</h3>
+                <label>E-mail:</label><input type="email" id="loginEmail" placeholder="seu@email.com">
+                <label>Senha:</label><input type="password" id="loginSenha" placeholder="Sua senha">
+                <button style="width:100%;" onclick="fazerLogin()">Entrar na IA MAX</button>
+            </div>
+            <div id="formCadastro" class="oculto">
+                <h3 style="margin-top:0; color:#38bdf8;">Criar nova conta</h3>
+                <label>Seu nome:</label><input type="text" id="cadNome" placeholder="Ex: Carlos Silva">
+                <label>E-mail:</label><input type="email" id="cadEmail" placeholder="seu@email.com">
+                <label>Senha (mínimo 4 dígitos):</label><input type="password" id="cadSenha" placeholder="Crie uma senha">
+                <button class="btn-corrigir" style="width:100%;" onclick="fazerCadastro()">Cadastrar</button>
+            </div>
+            <p id="msgAuth" class="aviso"></p>
+        </div>
+
+        <div id="telaAssinatura" class="card plano-card oculto">
+            <h2 style="color:#38bdf8; margin-top:0;">🚀 Ative sua Assinatura IA MAX</h2>
+            <p style="color:#cbd5e1;">Libere acesso completo por 30 dias no computador e no celular:</p>
+            <div class="preco">R$ 29,90 <span style="font-size:15px; color:#94a3b8;">/ mês</span></div>
+            <div class="lista-beneficios">
+                <div>✅ Análise e correção automática em Python, JS, HTML e CSS</div>
+                <div>✅ Explicações didáticas detalhadas de cada erro</div>
+                <div>✅ Chat assistente de programação 24h</div>
+                <div>✅ Histórico privado salvo na sua conta</div>
+            </div>
+            <button class="btn-corrigir" style="width:100%; font-size:16px;" onclick="assinarAgora()">💳 Assinar com Pix ou Cartão (Mercado Pago)</button>
+            <button class="btn-secundario" style="width:100%;" onclick="verificarSessao()">🔄 Já paguei! Verificar liberação agora</button>
+            <p id="msgPagamento" class="aviso"></p>
+        </div>
+
+        <div id="painelPrincipal" class="card oculto">
+            <h3>💬 Conversa com IA MAX</h3>
+            <div id="mensagens"><p><strong>IA MAX:</strong> Olá! Como posso ajudar nos seus códigos hoje?</p></div>
+            <div class="linha-chat">
+                <input type="text" id="pergunta" placeholder="Pergunte sobre Python, JS, HTML ou CSS..." onkeydown="if(event.key === 'Enter') enviarMensagem()">
+                <button style="margin-top:0;" onclick="enviarMensagem()">Enviar</button>
+            </div>
+            <hr>
+            <h3>🧠 Analisador e Corretor de Códigos</h3>
+            <label><strong>Escolha a linguagem:</strong></label>
+            <select id="linguagem" style="max-width: 260px;">
+                <option value="python">Python (.py)</option>
+                <option value="javascript">JavaScript (.js)</option>
+                <option value="html">HTML (.html)</option>
+                <option value="css">CSS (.css)</option>
+            </select>
+            <input type="file" id="arquivo" accept=".py,.html,.css,.js" style="display:block; margin: 12px auto;">
+            <h3>Código original:</h3>
+            <textarea id="codigoOriginal" class="editor">idade = "25"
+proxima_idade = idade + 1
+print(proxima_idade)</textarea>
+            <div>
+                <button onclick="processarCodigo('analisar')">🔍 Analisar</button>
+                <button class="btn-corrigir" onclick="processarCodigo('corrigir')">🛠️ Corrigir</button>
+            </div>
+            <h3>Código corrigido:</h3>
+            <pre id="resultadoCorrigido" class="codigo">Clique em "Corrigir" para gerar o código corrigido.</pre>
+            <h3>Explicação da IA MAX:</h3>
+            <pre id="explicacaoIA" class="explicacao">Aguardando análise...</pre>
+            <hr>
+            <h3>🗂️ Meu Histórico Privado</h3>
+            <button class="btn-secundario" onclick="carregarHistorico()">🔄 Atualizar</button>
+            <button class="btn-secundario" onclick="limparHistorico()">🗑️ Limpar Meu Histórico</button>
+            <div id="listaHistorico" class="historico-box">Carregando histórico...</div>
+        </div>
+    </main>
+    <script>
+        function getToken() { return localStorage.getItem("iamax_token") || ""; }
+
+        function voltarLanding() {
+            if (getToken()) return;
+            document.getElementById("telaLanding").classList.remove("oculto");
+            document.getElementById("telaAuth").classList.add("oculto");
+            document.getElementById("telaAssinatura").classList.add("oculto");
+            document.getElementById("painelPrincipal").classList.add("oculto");
+            document.getElementById("areaUsuario").classList.add("oculto");
+            document.getElementById("botoesVisitante").classList.remove("oculto");
+        }
+
+        function abrirAuth(aba) {
+            document.getElementById("telaLanding").classList.add("oculto");
+            document.getElementById("telaAuth").classList.remove("oculto");
+            mostrarAbaAuth(aba);
+            window.scrollTo(0, 0);
+        }
+
+        function mostrarAbaAuth(aba) {
+            document.getElementById("msgAuth").textContent = "";
+            let login = aba === "login";
+            document.getElementById("formLogin").classList.toggle("oculto", !login);
+            document.getElementById("formCadastro").classList.toggle("oculto", login);
+            document.getElementById("btnAbaLogin").className = login ? "" : "btn-secundario";
+            document.getElementById("btnAbaCadastro").className = login ? "btn-secundario" : "";
+        }
+
+        function atualizarTelas(usuario) {
+            document.getElementById("telaLanding").classList.add("oculto");
+            document.getElementById("telaAuth").classList.add("oculto");
+            document.getElementById("botoesVisitante").classList.add("oculto");
+            document.getElementById("areaUsuario").classList.remove("oculto");
+            document.getElementById("nomeUsuarioTopo").textContent = "Olá, " + usuario.nome;
+            document.getElementById("telaAssinatura").classList.toggle("oculto", Boolean(usuario.plano_ativo));
+            document.getElementById("painelPrincipal").classList.toggle("oculto", !usuario.plano_ativo);
+            if (usuario.plano_ativo) carregarHistorico();
+        }
+
+        async function verificarSessao() {
+            let token = getToken();
+            if (!token) return voltarLanding();
+            try {
+                let resp = await fetch("/perfil", { headers: { "Authorization": "Bearer " + token } });
+                if (!resp.ok) { localStorage.removeItem("iamax_token"); return voltarLanding(); }
+                let dados = await resp.json();
+                atualizarTelas(dados.usuario);
+            } catch (e) { localStorage.removeItem("iamax_token"); voltarLanding(); }
+        }
+
+        async function fazerCadastro() {
+            let nome = document.getElementById("cadNome").value;
+            let email = document.getElementById("cadEmail").value;
+            let senha = document.getElementById("cadSenha").value;
+            let resp = await fetch("/cadastro", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ nome, email, senha }) });
+            let dados = await resp.json();
+            if (dados.ok) { mostrarAbaAuth("login"); document.getElementById("loginEmail").value = email; }
+            document.getElementById("msgAuth").textContent = dados.mensagem;
+        }
+
+        async function fazerLogin() {
+            let email = document.getElementById("loginEmail").value;
+            let senha = document.getElementById("loginSenha").value;
+            let resp = await fetch("/login", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ email, senha }) });
+            let dados = await resp.json();
+            if (!dados.ok) { document.getElementById("msgAuth").textContent = dados.mensagem; return; }
+            localStorage.setItem("iamax_token", dados.usuario.token);
+            atualizarTelas(dados.usuario);
+        }
+
+        async function assinarAgora() {
+            let aviso = document.getElementById("msgPagamento");
+            aviso.textContent = "Gerando link seguro no Mercado Pago...";
+            let resp = await fetch("/criar-assinatura", { method: "POST", headers: { "Authorization": "Bearer " + getToken() } });
+            let dados = await resp.json();
+            if (!dados.ok) { aviso.textContent = dados.mensagem; return; }
+            window.location.href = dados.link;
+        }
+
+        async function sair() {
+            await fetch("/logout", { method: "POST", headers: { "Authorization": "Bearer " + getToken() } });
+            localStorage.removeItem("iamax_token");
+            voltarLanding();
+        }
+
+        async function enviarMensagem() {
+            let campo = document.getElementById("pergunta"), pergunta = campo.value;
+            if (!pergunta.trim()) return;
+            let mensagens = document.getElementById("mensagens"), msgUser = document.createElement("p");
+            msgUser.textContent = "Você: " + pergunta;
+            mensagens.appendChild(msgUser);
+            campo.value = "";
+            let resp = await fetch("/chat", { method: "POST", headers: { "Content-Type": "application/json", "Authorization": "Bearer " + getToken() }, body: JSON.stringify({ pergunta }) });
+            if (resp.status === 401) { localStorage.removeItem("iamax_token"); return voltarLanding(); }
+            let dados = await resp.json(), msgIA = document.createElement("p");
+            msgIA.style.whiteSpace = "pre-wrap";
+            msgIA.textContent = "IA MAX: " + dados.resposta;
+            mensagens.appendChild(msgIA);
+            mensagens.scrollTop = mensagens.scrollHeight;
+        }
+
+        document.getElementById("arquivo").addEventListener("change", function () {
+            let arquivo = this.files.item(0);
+            if (!arquivo) return;
+            let mapaExt = { py: "python", js: "javascript", html: "html", css: "css" };
+            let ext = arquivo.name.split(".").pop().toLowerCase();
+            if (mapaExt[ext]) document.getElementById("linguagem").value = mapaExt[ext];
+            let leitor = new FileReader();
+            leitor.onload = function (e) { document.getElementById("codigoOriginal").value = e.target.result; };
+            leitor.readAsText(arquivo);
+        });
+
+        async function processarCodigo(acao) {
+            let codigo = document.getElementById("codigoOriginal").value, linguagem = document.getElementById("linguagem").value;
+            if (!codigo.trim()) return;
+            let resp = await fetch("/analisar", { method: "POST", headers: { "Content-Type": "application/json", "Authorization": "Bearer " + getToken() }, body: JSON.stringify({ codigo, acao, linguagem }) });
+            if (resp.status === 401) { localStorage.removeItem("iamax_token"); return voltarLanding(); }
+            let dados = await resp.json();
+            if (dados.erro) return alert(dados.erro);
+            document.getElementById("resultadoCorrigido").textContent = dados.codigo_corrigido;
+            document.getElementById("explicacaoIA").textContent = dados.explicacao;
+            carregarHistorico();
+        }
+
+        async function carregarHistorico() {
+            let resp = await fetch("/historico", { headers: { "Authorization": "Bearer " + getToken() } });
+            if (!resp.ok) return;
+            let dados = await resp.json(), box = document.getElementById("listaHistorico");
+            if (!dados.analises || !dados.analises.length) { box.textContent = "Nenhuma análise salva na sua conta ainda."; return; }
+            box.textContent = "";
+            dados.analises.forEach(function (item) {
+                let div = document.createElement("div"); div.className = "item-hist";
+                let esq = document.createElement("span"), badge = document.createElement("span");
+                badge.className = "badge"; badge.textContent = item.linguagem;
+                esq.appendChild(badge); esq.appendChild(document.createTextNode(" " + item.trecho));
+                let dir = document.createElement("span"); dir.style.color = "#94a3b8"; dir.textContent = item.data;
+                div.appendChild(esq); div.appendChild(dir);
+                div.onclick = function () {
+                    document.getElementById("linguagem").value = item.linguagem.toLowerCase();
+                    document.getElementById("codigoOriginal").value = item.codigo;
+                    document.getElementById("explicacaoIA").textContent = item.explicacao;
+                };
+                box.appendChild(div);
+            });
+        }
+
+        async function limparHistorico() {
+            await fetch("/limpar-historico", { method: "POST", headers: { "Authorization": "Bearer " + getToken() } });
+            carregarHistorico();
+        }
+
+        verificarSessao();
+    </script>
+</body>
+</html>
+
